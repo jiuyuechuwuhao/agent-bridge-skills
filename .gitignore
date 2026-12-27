@@ -1,0 +1,24 @@
+# local state / secrets / runtime
+data/
+**/evidence/
+__pycache__/
+*.pyc
+*.bak*
+*.log
+logs/
+*.pid
+.env
+*token*
+*secret*
+local-config.md
+conversations.json
+omnibridge-mcp.json
+branches/codex/400
+branches/codex/55%
+# external symlinks pointing to local absolute paths (kept locally, excluded from public repo)
+branches/aws-quick/native.mjs
+branches/aws-quick/omnibridge.mjs
+branches/muse/omnibridge
+branches/zcode
+.DS_Store
+.cache/

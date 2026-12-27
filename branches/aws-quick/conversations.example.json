@@ -1,0 +1,6 @@
+{
+  "线名→对话ID": {
+    "示例线名": "<conversation-id>"
+  },
+  "_note": "复制为 conversations.json 后填真实会话 id，真实文件已由 .gitignore 排除"
+}

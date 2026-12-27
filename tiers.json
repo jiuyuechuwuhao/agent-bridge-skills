@@ -1,0 +1,401 @@
+{
+  "_制度": "Owner 2026-11-07 钉：每分支 A/B/C/D 四档；实战打分动态排序，分高者升 A 档优先使用；每次投递必须回写战绩（win/fail/耗时）；E 档＝Computer Use/agent-desktop 桌面控制终极保底，全分支标配",
+  "_评分": "score = wins - 2*fails；同分取 avg_s 小者；每次 dispatch 后由 agent-dispatch.sh 自动回写",
+  "grok": {
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "tiers": {
+      "A": {
+        "method": "物理剪贴板直投脚本 grokbot_deliver.sh（composer x+0.55w,y+0.95h→cmd+V→立即return→一次回读）",
+        "wins": 9,
+        "fails": 2,
+        "avg_s": 28
+      },
+      "B": {
+        "method": "AX ref 语义点击（snapshot 抓底部按钮 ref 后 click @ref）",
+        "wins": 3,
+        "fails": 1,
+        "avg_s": 35
+      },
+      "C": {
+        "method": "拍板卡自定义回答框粘贴＋提交",
+        "wins": 2,
+        "fails": 0,
+        "avg_s": 40
+      },
+      "D": {
+        "method": "邮箱派单 <bot-mailbox>@mail.grokbot.com（底座待建）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      },
+      "E": {
+        "method": "Computer Use/agent-desktop 桌面控制保底（move2main 挪主屏→认准 bundle id→点 composer(x+0.5w,y+0.95h)→cmd+V→立即return→事后一次截图核验·四拍一点检）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      }
+    }
+  },
+  "zcode": {
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "tiers": {
+      "A": {
+        "method": "信箱 mailbox unread/ 写文件（会话锚·零GUI·本轮结束即注入）",
+        "wins": 1,
+        "fails": 0,
+        "avg_s": 3
+      },
+      "B": {
+        "method": "CDP 9230 dispatch 脚本（zcode_cdp_dispatch.py）",
+        "wins": 4,
+        "fails": 1,
+        "avg_s": 15
+      },
+      "C": {
+        "method": "GUI 直投（agent-desktop 点composer→贴→回车）",
+        "wins": 1,
+        "fails": 1,
+        "avg_s": 40
+      },
+      "D": {
+        "method": "quit→带调试端口重启→CDP（打断在跑任务，最后手段）",
+        "wins": 2,
+        "fails": 2,
+        "avg_s": 90
+      },
+      "E": {
+        "method": "Computer Use/agent-desktop 桌面控制保底（move2main 挪主屏→认准 bundle id→点 composer(x+0.5w,y+0.95h)→cmd+V→立即return→事后一次截图核验·四拍一点检）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      }
+    }
+  },
+  "workbuddy": {
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "tiers": {
+      "A": {
+        "method": "CDP fiber-store 直插当前对话流（React store 直改，实证直插不排队）",
+        "wins": 3,
+        "fails": 1,
+        "avg_s": 20
+      },
+      "B": {
+        "method": "hermes 版桥 live-session send（workbuddy_bridge.py）",
+        "wins": 2,
+        "fails": 1,
+        "avg_s": 25
+      },
+      "C": {
+        "method": "归档版 dispatch 新建任务（会开新对话，Owner 11-07 令仅兜底）",
+        "wins": 5,
+        "fails": 2,
+        "avg_s": 30
+      },
+      "D": {
+        "method": "GUI 剪贴板直投（agent-desktop→点composer→贴→回车）",
+        "wins": 1,
+        "fails": 1,
+        "avg_s": 45
+      },
+      "E": {
+        "method": "Computer Use/agent-desktop 桌面控制保底（move2main 挪主屏→认准 bundle id→点 composer(x+0.5w,y+0.95h)→cmd+V→立即return→事后一次截图核验·四拍一点检）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      }
+    }
+  },
+  "kimi": {
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "tiers": {
+      "A": {
+        "method": "官方 CLI ~/.kimi-code/bin/kimi -p（App 共享会话库）",
+        "wins": 3,
+        "fails": 0,
+        "avg_s": 10
+      },
+      "B": {
+        "method": "CLI -S <session_id> 续指定会话",
+        "wins": 1,
+        "fails": 0,
+        "avg_s": 10
+      },
+      "C": {
+        "method": "GUI 直投",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      },
+      "D": {
+        "method": "无（CLI 即原生最优，不设第四档）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      },
+      "E": {
+        "method": "Computer Use/agent-desktop 桌面控制保底（move2main 挪主屏→认准 bundle id→点 composer(x+0.5w,y+0.95h)→cmd+V→立即return→事后一次截图核验·四拍一点检）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      }
+    }
+  },
+  "minimax": {
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "tiers": {
+      "A": {
+        "method": "CDP 9227 bridge send（残留0=已送达判据）",
+        "wins": 3,
+        "fails": 1,
+        "avg_s": 20
+      },
+      "B": {
+        "method": "GUI 剪贴板直投",
+        "wins": 1,
+        "fails": 0,
+        "avg_s": 40
+      },
+      "C": {
+        "method": "表情面板事故修复流（Esc×2 后重试 send）",
+        "wins": 1,
+        "fails": 0,
+        "avg_s": 50
+      },
+      "D": {
+        "method": "quit→--remote-debugging-port=9227 重启→CDP（实名 MiniMax Code）",
+        "wins": 1,
+        "fails": 1,
+        "avg_s": 90
+      },
+      "E": {
+        "method": "Computer Use/agent-desktop 桌面控制保底（move2main 挪主屏→认准 bundle id→点 composer(x+0.5w,y+0.95h)→cmd+V→立即return→事后一次截图核验·四拍一点检）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      }
+    }
+  },
+  "doubao": {
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "tiers": {
+      "A": {
+        "method": "CDP 9224 bridge send（IN_PAGE=送达）",
+        "wins": 3,
+        "fails": 0,
+        "avg_s": 18
+      },
+      "B": {
+        "method": "GUI 剪贴板直投",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": 40
+      },
+      "C": {
+        "method": "quit→9224 重启→CDP",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      },
+      "D": {
+        "method": "邮箱派单（待建）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      },
+      "E": {
+        "method": "Computer Use/agent-desktop 桌面控制保底（move2main 挪主屏→认准 bundle id→点 composer(x+0.5w,y+0.95h)→cmd+V→立即return→事后一次截图核验·四拍一点检）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      }
+    }
+  },
+  "trae": {
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "tiers": {
+      "A": {
+        "method": "CDP 9222 bridge send（仅认 DOM 注入）",
+        "wins": 1,
+        "fails": 2,
+        "avg_s": 25
+      },
+      "B": {
+        "method": "GUI 剪贴板直投（认准 cn.trae.app·点新建任务→composer→贴→回车；四拍一点检）",
+        "wins": 1,
+        "fails": 2,
+        "avg_s": 60
+      },
+      "C": {
+        "method": "quit→9222 重启→CDP",
+        "wins": 1,
+        "fails": 0,
+        "avg_s": 90
+      },
+      "D": {
+        "method": "CLI trae（已证只是编辑器启动器无 agent 通道＝死路，永不走）",
+        "wins": 0,
+        "fails": 1,
+        "avg_s": null
+      },
+      "E": {
+        "method": "Computer Use/agent-desktop 桌面控制保底（move2main 挪主屏→认准 bundle id→点 composer(x+0.5w,y+0.95h)→cmd+V→立即return→事后一次截图核验·四拍一点检）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      }
+    }
+  },
+  "qoder": {
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "tiers": {
+      "A": {
+        "method": "CDP 9225 bridge send",
+        "wins": 2,
+        "fails": 0,
+        "avg_s": 20
+      },
+      "B": {
+        "method": "GUI 剪贴板直投",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": 40
+      },
+      "C": {
+        "method": "quit→9225 重启→CDP",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      },
+      "D": {
+        "method": "无",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      },
+      "E": {
+        "method": "Computer Use/agent-desktop 桌面控制保底（move2main 挪主屏→认准 bundle id→点 composer(x+0.5w,y+0.95h)→cmd+V→立即return→事后一次截图核验·四拍一点检）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      }
+    }
+  },
+  "muse": {
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "tiers": {
+      "A": {
+        "method": "muse_bridge deliver 线程投递＋双通道落盘（任务书 md 给路径，实证线程消息可能不入上下文）",
+        "wins": 5,
+        "fails": 1,
+        "avg_s": 25
+      },
+      "B": {
+        "method": "材料箱整箱＋线程给路径（外审件多时）",
+        "wins": 2,
+        "fails": 0,
+        "avg_s": 35
+      },
+      "C": {
+        "method": "Owner 代转（Muse 线 Owner 明令禁代发搬运，仅 Owner 主动时）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      },
+      "D": {
+        "method": "登录态失效→请 Owner 专用 Chrome 窗口重登（profile agent-bridge-muse）",
+        "wins": 1,
+        "fails": 0,
+        "avg_s": null
+      },
+      "E": {
+        "method": "Computer Use/agent-desktop 桌面控制保底（move2main 挪主屏→认准 bundle id→点 composer(x+0.5w,y+0.95h)→cmd+V→立即return→事后一次截图核验·四拍一点检）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      }
+    }
+  },
+  "aws-quick": {
+    "order": [
+      "A",
+      "D",
+      "E"
+    ],
+    "tiers": {
+      "A": {
+        "method": "CDP 9227 ID 定向直投 aws_quick_deliver.mjs --conversation（名称→localStorage 索引反查 ID→history-item 点击→textarea 注入→DOM 回读）",
+        "wins": 2,
+        "fails": 0,
+        "avg_s": 4
+      },
+      "D": {
+        "method": "（底座待建）",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      },
+      "E": {
+        "method": "Computer Use/agent-desktop 桌面控制保底",
+        "wins": 0,
+        "fails": 0,
+        "avg_s": null
+      }
+    },
+    "_note": "2026-11-22 入役·首战实弹 2 胜 0 败（通道测试＋复核结果派送）·云架构无本地会话库·定位走 localStorage 索引·2026-12-14 OmniBridge 25 工具完整代码席整链实测通过，飞书回报走 feishu_report 按派单 chat_id 直打，代推/webhook 作废"
+  }
+}
