@@ -81,12 +81,35 @@ fi
 # 3. 推送前先 rebase 远程最新提交（有冲突则中止并提示手工处理）
 BRANCH="$(git branch --show-current)"
 if git remote get-url origin >/dev/null 2>&1; then
+  export GIT_TERMINAL_PROMPT=0
+  ASKPASS_TMP=""
+  cleanup_askpass() { [[ -n "$ASKPASS_TMP" && -f "$ASKPASS_TMP" ]] && rm -f "$ASKPASS_TMP" || true; }
+  trap cleanup_askpass EXIT
+  if command -v gh >/dev/null 2>&1; then
+    GH_TOK="$(env -u GH_TOKEN -u GITHUB_TOKEN gh auth token 2>/dev/null || true)"
+    if [[ -n "$GH_TOK" ]]; then
+      ASKPASS_TMP="$(mktemp)"
+      chmod 700 "$ASKPASS_TMP"
+      cat > "$ASKPASS_TMP" <<'APEOF'
+#!/usr/bin/env bash
+case "$1" in
+  *Username*) printf '%s\n' "x-access-token" ;;
+  *Password*) printf '%s\n' "$__SYNC_GH_TOK" ;;
+  *) printf '\n' ;;
+esac
+APEOF
+      export __SYNC_GH_TOK="$GH_TOK"
+      export GIT_ASKPASS="$ASKPASS_TMP"
+    fi
+  fi
   echo "• 拉取远程 origin/$BRANCH 并变基对齐..."
-  if ! git pull --rebase origin "$BRANCH"; then
-    echo "✗ 检测到冲突，已停止推送。请查看冲突文件解决后执行：" >&2
-    echo "  git add <已解决文件> && git rebase --continue && git push origin $BRANCH" >&2
-    echo "  或放弃本次同步变基：git rebase --abort" >&2
-    exit 3
+  if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+    if ! git pull --rebase origin "$BRANCH"; then
+      echo "✗ 检测到冲突，已停止推送。请查看冲突文件解决后执行：" >&2
+      echo "  git add <已解决文件> && git rebase --continue && git push origin $BRANCH" >&2
+      echo "  或放弃本次同步变基：git rebase --abort" >&2
+      exit 3
+    fi
   fi
   echo "• 推送到 origin/$BRANCH..."
   git push -u origin "$BRANCH"
