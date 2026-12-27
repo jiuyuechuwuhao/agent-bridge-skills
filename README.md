@@ -54,6 +54,7 @@
 
 ## 本地真源与公开仓库同步机制
 
+- **公开仓库**：通过本地 `git remote get-url origin` 查看（默认模板 `https://github.com/<owner>/agent-bridge-skills`）
 - **关系**：`~/.agents/skills/agent-bridge/` 是本地真源，GitHub 公开仓库只追踪拟发布集；`local-config.md`、`data/`、`**/evidence/`、真实注册表、`*.bak*`、`__pycache__/` 以及指向本机外部目录的软链（如 `omnibridge`、`zcode`）均在 `.gitignore` 中排除，只留在本机运行。
 - **本地运行不受发布影响**：本机实例端口、已登录 Chrome profile 路径、飞书对话 ID、会话 ID 等继续通过 `local-config.md` 与环境变量回填，发布与同步不改动本地配置与外部软链。
 - **一键同步命令**：
