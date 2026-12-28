@@ -1022,6 +1022,13 @@ async def do_send(args) -> dict:
             if r.get("w", 0) > 0 and r.get("h", 0) > 0:
                 await cdp.click_xy(r["x"], r["y"])
                 clicked = True
+                # 若合成坐标点击被吞导致正文仍留在输入框，补一次 DOM click（绝不双发）
+                await asyncio.sleep(1.2)
+                after_click = await page_state(cdp)
+                if (after_click.get("composer_len") or 0) > 0:
+                    early_msg, _ = await wait_for_new_user(cdp, baseline, text, marker, 0.2)
+                    if early_msg is None:
+                        await cdp.eval(SEND_BTN_CLICK_JS)
         if not clicked:
             clicked = bool(await cdp.eval(SEND_BTN_CLICK_JS))
 
