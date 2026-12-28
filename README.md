@@ -2,7 +2,7 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-![Version](https://img.shields.io/badge/version-v1.0.1-blue)
+![Version](https://img.shields.io/badge/version-v1.0.2-blue)
 ![Branches](https://img.shields.io/badge/branches-22%20dirs-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Python%203%20%7C%20Node.js-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -101,7 +101,7 @@ Status definitions:
 | `qoder-cn` | CDP, configurable port | Hybrid with local session log readback | Ready |
 | `trae-cn` | CDP, configurable port | Hybrid with structured event logs; local DB is encrypted | Ready |
 | `doubao-work` | CDP, configurable port | Project-space targeting and DOM readback | Ready |
-| `zcode` | CDP renderer injection | Standalone local implementation not bundled here | External Setup |
+| `zcode` | CDP renderer injection | Bundled as real directory with dynamic port discovery | Ready |
 
 ### Native CLI, Local RPC, and Gateway API, 8 Directories
 
@@ -152,7 +152,7 @@ If `git pull --rebase` encounters conflicts, the script stops without force-push
 
 ## Version and Security
 
-- Current release: **`v1.0.1`**
+- Current release: **`v1.0.2`**
 - Bridge scripts execute local commands and read or write local files. Use them only on trusted machines and agents.
 - Never commit API keys, tokens, cookies, or personal identifiers.
 - Require explicit user confirmation for destructive, external, or paid actions.

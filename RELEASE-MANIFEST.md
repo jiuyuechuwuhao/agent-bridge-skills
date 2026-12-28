@@ -1,13 +1,13 @@
 # Agent Bridge Skills 发布清单
 
-审计日期：2026-12-28。发布版本：`v1.0.0`。包含英文主版 README、中文对照版 README 与三张可视化架构图表。
+审计日期：2026-12-28。发布版本：`v1.0.2`。`branches/zcode` 已从软链转为实体目录随仓分发。
 
-全文件与外部软链共 164 项，拟发布 98 个，排除 66 项。
+全文件与外部软链共 172 项，拟发布 103 个，排除 69 项。
 
 ## 分类口径
 
-- 拟发布：双语 README、可视化图表、技能文档、桥脚本、一键同步脚本、示例与模板、许可证与本清单。真实标识已参数化或占位符化。
-- 排除：本地状态、验收证据、字节码缓存、历史备份、本地配置、真实会话注册表、外部本机软链、零字节杂文件。
+- 拟发布：双语 README、可视化图表、技能文档、22 分支实体桥脚本（含 `branches/zcode`）、一键同步脚本、示例与模板、许可证与本清单。真实标识已参数化或占位符化。
+- 排除：本地状态、验收证据、字节码缓存、历史备份、本地配置、真实会话注册表、OmniBridge 外部本机软链、零字节杂文件。
 - 排除规则已写入 `.gitignore`，拟发布集按同一口径生成。
 - 飞书对话 id、会话 id、本地项目空间经环境变量或 `local-config.md` 注入，实际值只存本地。
 
@@ -93,6 +93,11 @@
 - `branches/workbuddy-ai/SKILL.md`
 - `branches/workbuddy-ai/workbuddy_ai_bridge.py`
 - `branches/workbuddy-ai/workbuddy_deliver.mjs`
+- `branches/zcode/SKILL.md`
+- `branches/zcode/scripts/zcode-bridge.py`
+- `branches/zcode/scripts/zcode-sentinel.py`
+- `branches/zcode/scripts/zcode_cdp.py`
+- `branches/zcode/scripts/zcode_cdp_dispatch.py`
 - `examples/dispatch-template.md`
 - `gemini-web-pitfalls/SKILL.md`
 - `references/onboarding-pack.md`
@@ -114,7 +119,7 @@
 
 ## 排除清单
 
-### Python 字节码缓存，共 29 项
+### Python 字节码缓存，共 33 项
 
 - `branches/antigravity/__pycache__/antigravity_bridge.cpython-313.pyc`
 - `branches/antigravity/__pycache__/antigravity_bridge.cpython-314.pyc`
@@ -145,6 +150,10 @@
 - `branches/workbuddy/__pycache__/workbuddy_dispatch.cpython-315.pyc`
 - `branches/workbuddy/__pycache__/workbuddy_open_session.cpython-313.pyc`
 - `branches/workbuddy/__pycache__/workbuddy_open_session.cpython-314.pyc`
+- `branches/zcode/scripts/__pycache__/zcode-bridge.cpython-313.pyc`
+- `branches/zcode/scripts/__pycache__/zcode-sentinel.cpython-313.pyc`
+- `branches/zcode/scripts/__pycache__/zcode_cdp.cpython-313.pyc`
+- `branches/zcode/scripts/__pycache__/zcode_cdp_dispatch.cpython-313.pyc`
 
 ### 历史备份文件，共 13 项
 
@@ -170,12 +179,11 @@
 
 - `branches/aws-quick/omnibridge-mcp.json`
 
-### 外部本机软链（OmniBridge / ZCode 本体），共 4 项
+### 外部本机软链（OmniBridge 本体），共 3 项
 
 - `branches/aws-quick/native.mjs`
 - `branches/aws-quick/omnibridge.mjs`
 - `branches/muse/omnibridge`
-- `branches/zcode`
 
 ### 本地验收证据，共 11 项
 
@@ -210,5 +218,5 @@
 ## 发布前残留复查口径
 
 - 拟发布集内查本机用户名、邮箱、飞书对话/消息 ID 真实值、真实会话 UUID/前缀、本地项目代号、个人绝对路径、密钥令牌，目标为零命中。
-- 本地配置、真实注册表与外部软链只留在本机，公开仓库只放通用占位与 example 文件。
+- 本地配置、真实注册表与 OmniBridge 外部软链只留在本机，公开仓库只放通用占位与 example 文件。
 - 一键同步脚本 `scripts/sync-github.sh` 在每次推送前自动复跑隐私预检。

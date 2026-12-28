@@ -2,7 +2,7 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-![Version](https://img.shields.io/badge/version-v1.0.1-blue)
+![Version](https://img.shields.io/badge/version-v1.0.2-blue)
 ![Branches](https://img.shields.io/badge/branches-22%20dirs-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Python%203%20%7C%20Node.js-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -101,7 +101,7 @@ Agent Bridge Skills **可独立使用**，不强制绑定任何套件。需要�
 | `qoder-cn` | CDP，可配置端口 | 混合本地会话日志回读 | 就绪 |
 | `trae-cn` | CDP，可配置端口 | 混合结构化事件日志，本地库已加密 | 就绪 |
 | `doubao-work` | CDP，可配置端口 | 项目空间定位与 DOM 回读 | 就绪 |
-| `zcode` | CDP 渲染进程注入 | 独立本体未随公开仓分发 | 需本地自备 |
+| `zcode` | CDP 渲染进程注入 | 已实体化随仓分发，支持动态端口探测 | 就绪 |
 
 ### 官方 CLI、本地 RPC 与 Gateway API，共 8 个目录
 
@@ -152,7 +152,7 @@ bash scripts/sync-github.sh --check
 
 ## 版本与安全
 
-- 当前版本：**`v1.0.1`**
+- 当前版本：**`v1.0.2`**
 - 桥脚本具备本机命令执行与文件读写能力，请仅在你信任的本机与 Agent 上使用。
 - 严禁将密钥、令牌、Cookie 或个人隐私标识提交进公开仓库。
 - 涉及删除、外发或付费等不可逆操作时，应先由使用者明确确认。
