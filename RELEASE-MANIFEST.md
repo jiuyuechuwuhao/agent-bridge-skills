@@ -1,12 +1,12 @@
-# Agent Bridge 发布清单
+# Agent Bridge Skills 发布清单
 
-审计日期：2026-12-28。本地真源已对齐，准备发布至 GitHub 公开仓库并启用一键同步。
+审计日期：2026-12-28。发布版本：`v1.0.0`。包含英文主版 README、中文对照版 README 与三张可视化架构图表。
 
-全文件与外部软链共 160 项，拟发布 94 个，排除 66 项。
+全文件与外部软链共 164 项，拟发布 98 个，排除 66 项。
 
 ## 分类口径
 
-- 拟发布：技能文档、桥脚本、一键同步脚本、示例与模板、许可证与本清单。真实标识已参数化或占位符化。
+- 拟发布：双语 README、可视化图表、技能文档、桥脚本、一键同步脚本、示例与模板、许可证与本清单。真实标识已参数化或占位符化。
 - 排除：本地状态、验收证据、字节码缓存、历史备份、本地配置、真实会话注册表、外部本机软链、零字节杂文件。
 - 排除规则已写入 `.gitignore`，拟发布集按同一口径生成。
 - 飞书对话 id、会话 id、本地项目空间经环境变量或 `local-config.md` 注入，实际值只存本地。
@@ -16,10 +16,14 @@
 - `.gitignore`
 - `LICENSE`
 - `README.md`
+- `README.zh-CN.md`
 - `RELEASE-MANIFEST.md`
 - `SKILL.md`
 - `agent-bridge-branch-building/SKILL.md`
 - `agent-bridge-grok-bot-lessons/SKILL.md`
+- `assets/architecture.svg`
+- `assets/technical-roadmap.svg`
+- `assets/workflow.svg`
 - `branches/antigravity/SKILL.md`
 - `branches/antigravity/antigravity_bridge.py`
 - `branches/antigravity-ide/SKILL.md`

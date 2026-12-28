@@ -1,73 +1,171 @@
-# Agent Bridge
+# Agent Bridge Skills
 
-多智能体直连总线：一套把任务派给不同 AI Agent（桌面 App、CLI、网页版聊天）、读回对话、并要求其回报到指定目的地的技能与桥脚本集合。
+[English](./README.md) | [简体中文](./README.zh-CN.md)
 
-> English summary: Agent Bridge is a skill + bridge-script toolkit for dispatching tasks to multiple AI agents (desktop apps, CLIs, web chats), reading their conversations back, and requiring structured reports to a chosen destination. Roles (dispatcher / coordinator / verifier) are variables, not fixed to any one agent. Each branch must pass a five-step acceptance: create conversation, dispatch to a specified conversation, read it back, draft without sending, and report back.
+![Version](https://img.shields.io/badge/version-v1.0.0-blue)
+![Branches](https://img.shields.io/badge/branches-22-brightgreen)
+![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Python%203%20%7C%20Node.js-lightgrey)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## 架构
+**A multi-agent direct coordination bus that dispatches tasks to 22 AI agent branches, reads back conversations, and closes the loop with structured two-checkpoint reporting.**
 
-- **派单**：经各分支已验证通道（官方 CLI / 本地会话库优先，其次 CDP，最后 UI 自动化）把任务投进指定对话，送达以回读正文为准。
-- **回报**：执行方按派单选定的「回报目的地菜单」回报，默认回报到派单所在的对话（中控站），也可指定飞书对话或另一指定对话；只在自己界面回话不算回报。
-- **角色变量**：派单方 / 协调席 / 核验席由当期分工指定，任何一席都可承担，不固定为某个 Agent。
-- **分支模型**：每个 Agent 一个分支目录（`branches/<name>/SKILL.md` + 桥脚本），写明投递方式、验收记录与已知坑。
-- **五步验收**：指定项目空间内新建对话与删除对话（含指定对话删除） → 指定具体对话 ID 派单 → 读取具体对话 → 起草只插不发（可选） → 回报到飞书或 Muse 指定对话。必验项全绿才算分支打通。
+---
 
-## 快速开始
+## Core Architecture and Tool Triad
 
-1. 把本目录放到你的技能目录，例如 `~/.agents/skills/agent-bridge/`。
-2. 选一个你已安装并登录的 Agent 分支，读它的 `branches/<name>/SKILL.md`。
-3. 按分支说明配置本机参数（见下），先跑 status/health 类只读命令确认通道活着。
-4. 用 `examples/dispatch-template.md` 组装第一张派单，写明回报目的地与命令。
-5. 派单后回读目标对话确认送达；收到回报后按五步判据验收。
+Agent Bridge Skills operates as one pillar inside a three-part control workflow:
 
-## 配置
+- **Agent Bridge Skills** handles inter-agent dispatch, conversation readback, drafting, and structured reporting across desktop apps, CLIs, and web chats.
+- **OmniBridge MCP** gives cloud agents local execution hands on macOS: reading and writing local files, running terminal commands, and invoking local skills so a cloud controller can actually write to disk and verify real artifacts.
+- **Agent Desktop** reads the operating system accessibility tree, presents desktop UI elements in a structured form, and drives frontend controls. It serves as the fallback dispatch channel whenever direct CLI or CDP routes are unavailable, and performs visual UI state inspection to classify each seat as working, done, stalled, blocked by popup, or drifted.
 
-文中出现的路径、端口、ID 都是**可配置默认值**，部署时填你自己的：
+Together, Agent Bridge Skills connects agents, OmniBridge MCP provides local execution, and Agent Desktop provides desktop UI visibility and control.
 
-| 配置项 | 说明 | 示例 |
+![Agent Bridge Skills Architecture](./assets/architecture.svg)
+
+---
+
+## Flexible Controller Mechanism
+
+The controller role is neither fixed nor exclusive. Any of the 22 branches can take the controller seat depending on the current division of labor. Dispatcher, coordinator, and verifier roles are variables assigned per workflow.
+
+Two representative controllers illustrate different strengths:
+
+- **Hermes via Feishu Terminal**: Connects across desktop and mobile devices through Feishu. Anyone with a phone and internet access can assign tasks and follow progress at low barrier to entry. Feishu cloud documents, images, and videos support online review and approval, making large media files and film reviews convenient across devices. Note on data usage: cloud hosting reduces redundant local file transfers and copying, while streaming video or viewing images on a phone still consumes mobile data when away from Wi-Fi.
+- **Muse Cloud Console**: A cloud-native controller with multi-device sync and a dedicated mobile app. Main chat, side threads, and memory stay shared across sessions, and Muse can spawn sub-agents to track multiple parallel return streams simultaneously, reducing missed updates and dropped handoffs.
+
+---
+
+## Five Core Functions
+
+Every branch aligns to five standard functions:
+
+1. **Create and Delete Conversations in a Target Project Space**: Open clean sessions inside the intended workspace or projectId and delete misplaced sessions cleanly, verified by readback.
+2. **Dispatch to a Specific Conversation**: Route tasks directly into an exact session ID or thread ID. Delivery is verified by reading the prompt back from the target conversation, never by exit code alone.
+3. **Read a Specific Conversation**: Inspect user prompts, assistant replies, tool activity, and live progress from local session files, APIs, or browser DOM.
+4. **Draft Without Sending**: Place prepared text into the target composer without hitting send, read it back, and clear it safely when human review is needed first.
+5. **Report to a Specified Destination**: Require the executing agent to perform two-checkpoint reporting to a chosen Feishu conversation or Muse thread. The start report confirms delivery and kickoff, and the final report delivers conclusions and artifact paths. Replying only inside the agent's own window does not count as reporting.
+
+---
+
+## Transport Priority and Technical Roadmap
+
+Branches choose the highest reliable channel available and fall back cleanly when needed:
+
+1. **Tier 1, Official CLI, Local RPC, and Gateway API**: Highest stability, scriptable, structured readback.
+2. **Tier 2, Chrome DevTools Protocol**: Isolated debug ports for desktop apps and cloud web chats, zero focus stealing, DOM readback.
+3. **Tier 3, Agent Desktop and Computer Use**: Accessibility tree inspection, screenshots, and controlled frontend input when direct channels are unavailable or a popup blocks execution.
+
+![Technical Roadmap and Channel Priority](./assets/technical-roadmap.svg)
+
+---
+
+## Branch Inventory: All 22 Branches
+
+Status notes are based on real branch documentation and local audits.
+
+### Cloud Web Isolated Chrome, 4 Branches
+
+| Branch | Channel | Status | Notes |
+|---|---|---|---|
+| `muse` | CDP 9333 with dedicated profile | Ready | Cloud controller representative with mobile app and shared memory |
+| `aws-web` | CDP 9334 with OmniBridge OAuth | Verified | Separate web account isolated from desktop `aws-quick` |
+| `gemini-web` | CDP 9335 with GemBridge MCP | Verified | Five-step verified with local tool mounting |
+| `chatgpt-web` | CDP 9336 with OmniBridge MCP | Verified | Five-step verified with native MCP connector |
+
+### Desktop App CDP, 10 Branches
+
+| Branch | Channel | Status | Notes |
+|---|---|---|---|
+| `codex` | CDP 9229 and rollout SQLite | Ready | Project-space ownership check and exact thread targeting |
+| `workbuddy` | CDP 9226 and ACP | Ready | Space-targeted dispatch with session guard |
+| `workbuddy-ai` | CDP 9227 | Ready | International desktop edition |
+| `grok-bot` | CDP 9239 and local blob read | Ready | Direct DOM injection and schema blob readback |
+| `aws-quick` | CDP and OmniBridge MCP | Ready | Desktop edition paired with standalone MCP |
+| `minimax` | CDP dynamic port | Ready | Busy/idle check and real pointer click dispatch |
+| `qoder-cn` | CDP 9225 and session logs | Usable | Available for dispatch and readback; requires debug port at launch |
+| `trae-cn` | CDP and structured event logs | Usable | Available for dispatch; local database is encrypted so delivery uses event-chain proof |
+| `doubao-work` | CDP and page state | Ready | Project-space targeting with DOM readback |
+| `zcode` | CDP renderer injection | Ready | Local symlink maintained separately from public release |
+
+### Native CLI, Local RPC, and Gateway API, 8 Branches
+
+| Branch | Channel | Status | Notes |
+|---|---|---|---|
+| `claude-code` | Official CLI and JSONL | Ready | Non-interactive resume and direct session log readback |
+| `cursor-cli` | Official `cursor-agent` | Ready | Terminal-first sessions tracked by local registry |
+| `kimi-code` | Official CLI and shared App store | Ready | Workspace-bound sessions shared with desktop app |
+| `opencode` | Backend CLI and CDP | Ready | Explicit model selection recommended for long tasks |
+| `antigravity` | Local App RPC | Verified | Dynamic port discovery, spawn, deliver, read, delete |
+| `antigravity-ide` | IDE API | Legacy | Deprecated in favor of `antigravity` desktop RPC |
+| `kiro-crew` | Gateway HTTP API 5476 | Ready | Token via env var, supports steer injection |
+| `phanthywork` | Local sidecar API and WS | Verified | Steer-first dispatch with dynamic port lookup |
+
+### QoderCN and TraeCN Availability
+
+- **QoderCN**: Usable. Start the app with CDP port `9225` enabled for atomic inject-and-send dispatch and session log readback.
+- **TraeCN**: Usable. CDP injection works directly. Because the local `database.db` store is encrypted, message verification relies on structured log events and runtime evidence rather than raw database text.
+
+Feedback is welcome. If you hit edge cases or want support for an additional AI agent branch, please open an issue or submit a pull request so we can expand the catalog together.
+
+---
+
+## Autonomous Workflow and Direct vs Group-Chat Mode
+
+![Autonomous Workflow and Group-Chat Comparison](./assets/workflow.svg)
+
+Key workflow pillars:
+
+- **24-Hour Automated Patrol**: Lightweight background loops monitor session logs, file modification times, and desktop UI states to catch stalls, timeouts, or modal dialogs early.
+- **Automated Approval**: Routine checkpoints proceed automatically, while high-risk actions and red-line violations escalate immediately to the Owner.
+- **Automated Execution**: End-to-end task handoff from dispatch and kickoff report to local artifact verification and final report.
+- **Multi-Device Interconnection**: Coordinate from desktop, cloud console, or mobile phone with online document and media approval.
+- **On-Demand Memory Loading**: Each seat reads only the brief and memory slices needed for its current task, cutting prompt token consumption sharply.
+
+### Why Direct Bridge Mode Beats Group-Chat Mode
+
+| Dimension | Agent Bridge Direct Mode | Traditional Group-Chat Mode |
 |---|---|---|
-| 技能本体路径 | 本目录位置 | `~/.agents/skills/agent-bridge/` |
-| 缓存/profile 目录 | 各网页分支的专用浏览器 profile | `~/.cache/agent-bridge/<branch>-chrome` |
-| CDP 端口 | 每分支一个独立端口，避免冲突 | 见各分支 SKILL，冲突就换端口 |
-| `AGENT_BRIDGE_FEISHU_CHAT_ID` | 选飞书回报时填你的飞书对话 id，经环境变量注入 | 在 shell 配置里 export，真实值勿提交到公开仓库 |
-| `<conversation-id>` | 指定对话派单/回报的会话 id | 派单时填 |
-| 回报目的地 | 从主 SKILL 菜单选一处 | 默认中控站（派单对话） |
+| Routing | Targeted 1-to-1 into an exact conversation ID | Broadcasts every message to all seats |
+| Token Cost | On-demand brief and memory slices | Repeated full-history replay inflates tokens |
+| Interference | Minimal cross-talk and clear ownership | Collisions, interruptions, and out-of-turn replies |
+| Auditability | Readback proof and two-checkpoint reports | Harder to verify exact delivery and completion |
 
-本地实际路径与文档默认值不一致时，以配置为准，不要改脚本逻辑去迁就文档。
+---
 
-## 安全边界
+## Local Source of Truth and One-Command Sync
 
-- 桥脚本能在本机执行命令、读写文件：只在你自己的机器、你信任的 Agent 上使用。
-- 密钥、令牌、验证码不进派单正文、不进仓库；登录由用户手动完成，桥不代登。
-- 派单写明允许改动的范围；删除、对外发送、付费等不可逆动作须用户明确批准。
-- 公开仓库前复查：真实 chat_id、用户名、绝对路径、会话 ID 一律占位符化（见 .gitignore 与发布检查）。
+- The local directory `~/.agents/skills/agent-bridge/` is the single source of truth for daily execution.
+- Private files including `local-config.md`, `data/`, `**/evidence/`, `conversations.json`, `omnibridge-mcp.json`, backups, bytecode caches, and local external symlinks such as `omnibridge` and `zcode` are excluded by `.gitignore`.
+- Local runtime behavior stays untouched by publishing; ports, logged-in browser profiles, Feishu chat IDs, and project spaces are supplied via `local-config.md` and environment variables.
+- View the configured remote URL with `git remote get-url origin`.
 
-## 目录
+### Quick Sync Commands
 
-- `SKILL.md` 主技能：总则、派单流程、回报目的地菜单、五步验收
-- `总纲_分支职能与五步验收.md` 分支职能与验收规范
-- `branches/` 各 Agent 分支
-- `examples/dispatch-template.md` 通用派单模板
-- `references/` 历史 playbook（通用化教训汇编）
-- `RELEASE-MANIFEST.md` 发布与排除清单，`LICENSE` 为 MIT 许可证
-- `scripts/sync-github.sh` 本地真源一键同步 GitHub 脚本（含隐私预检与变基冲突保护）
+```bash
+# Daily one-command sync: privacy guard, commit, pull --rebase, push
+bash ~/.agents/skills/agent-bridge/scripts/sync-github.sh "your commit message"
 
-## 本地真源与公开仓库同步机制
+# Privacy preflight check only, no commit or push
+bash ~/.agents/skills/agent-bridge/scripts/sync-github.sh --check
+```
 
-- **公开仓库**：通过本地 `git remote get-url origin` 查看（默认模板 `https://github.com/<owner>/agent-bridge-skills`）
-- **关系**：`~/.agents/skills/agent-bridge/` 是本地真源，GitHub 公开仓库只追踪拟发布集；`local-config.md`、`data/`、`**/evidence/`、真实注册表、`*.bak*`、`__pycache__/` 以及指向本机外部目录的软链（如 `omnibridge`、`zcode`）均在 `.gitignore` 中排除，只留在本机运行。
-- **本地运行不受发布影响**：本机实例端口、已登录 Chrome profile 路径、飞书对话 ID、会话 ID 等继续通过 `local-config.md` 与环境变量回填，发布与同步不改动本地配置与外部软链。
-- **一键同步命令**：
-  ```bash
-  bash ~/.agents/skills/agent-bridge/scripts/sync-github.sh "更新说明"
-  ```
-- **仅隐私检查（不提交不推送）**：
-  ```bash
-  bash ~/.agents/skills/agent-bridge/scripts/sync-github.sh --check
-  ```
-- **日常更新流程**：在本地修改技能文档或桥脚本 → 运行一键同步脚本 → 脚本自动执行隐私与凭据零命中预检 → 暂存并提交 → `git pull --rebase origin main` 对齐远端 → 推送至 `origin main`。
-- **冲突处理口径**：若远端有分叉且 `pull --rebase` 检测到冲突，脚本立即中止推送并保持工作区可见；按提示手工解决冲突后执行 `git add <已解决文件> && git rebase --continue && git push origin main`，或运行 `git rebase --abort` 回退本次同步。
+If `git pull --rebase` detects a conflict, the script stops immediately without force-pushing. Resolve the conflicting files manually, then run `git add <file> && git rebase --continue && git push origin main`, or abort with `git rebase --abort`.
+
+---
+
+## Version and Release
+
+- Current release: **`v1.0.0`**
+- See `RELEASE-MANIFEST.md` for the exact published and excluded file inventory.
+- See `SKILL.md` and `总纲_分支职能与五步验收.md` for full operational rules and acceptance checklists.
+
+## Security Boundary
+
+- Bridge scripts execute local commands and read/write local files. Run them only on machines and agents you trust.
+- Never place API keys, tokens, cookies, or personal identifiers inside dispatch briefs or public commits.
+- Destructive actions, external sends, and paid operations require explicit Owner approval.
 
 ## License
 
-MIT，见 LICENSE 文件。
+MIT License. See [LICENSE](./LICENSE).
