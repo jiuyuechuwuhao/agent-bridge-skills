@@ -2,169 +2,160 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-![Version](https://img.shields.io/badge/version-v1.0.0-blue)
-![Branches](https://img.shields.io/badge/branches-22-brightgreen)
+![Version](https://img.shields.io/badge/version-v1.0.1-blue)
+![Branches](https://img.shields.io/badge/branches-22%20dirs-brightgreen)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Python%203%20%7C%20Node.js-lightgrey)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**A multi-agent direct coordination bus that dispatches tasks to 22 AI agent branches, reads back conversations, and closes the loop with structured two-checkpoint reporting.**
+**A multi-agent direct coordination toolkit spanning 22 branch directories, built to dispatch tasks into specific conversations, read back replies, and close the loop with configurable reporting.**
 
 ---
 
-## Core Architecture and Tool Triad
+## Quick Start
 
-Agent Bridge Skills operates as one pillar inside a three-part control workflow:
+1. Clone this repository into your local skills directory:
+   ```bash
+   git clone <repository-url> ~/.agents/skills/agent-bridge
+   ```
+2. Configure your local values in `local-config.md` or shell environment variables, such as `AGENT_BRIDGE_FEISHU_CHAT_ID` and browser profile paths. Keep real IDs and credentials out of git.
+3. Pick an installed and logged-in agent branch under `branches/<name>/` and read its `SKILL.md`.
+4. Run a read-only status check first to confirm the channel is reachable. Example with `claude-code`:
+   ```bash
+   python3 ~/.agents/skills/agent-bridge/branches/claude-code/claude_code_bridge.py status
+   ```
+5. Assemble a brief from `examples/dispatch-template.md`, specify your chosen report destination, send the first task, and read back the target conversation to verify delivery.
 
-- **Agent Bridge Skills** handles inter-agent dispatch, conversation readback, drafting, and structured reporting across desktop apps, CLIs, and web chats.
-- **OmniBridge MCP** gives cloud agents local execution hands on macOS: reading and writing local files, running terminal commands, and invoking local skills so a cloud controller can actually write to disk and verify real artifacts.
-- **Agent Desktop** reads the operating system accessibility tree, presents desktop UI elements in a structured form, and drives frontend controls. It serves as the fallback dispatch channel whenever direct CLI or CDP routes are unavailable, and performs visual UI state inspection to classify each seat as working, done, stalled, blocked by popup, or drifted.
+---
 
-Together, Agent Bridge Skills connects agents, OmniBridge MCP provides local execution, and Agent Desktop provides desktop UI visibility and control.
+## Optional Companion Tools
+
+Agent Bridge Skills works **standalone** and does not lock you into a required bundle. Two optional companions can extend it when needed:
+
+- **OmniBridge MCP** [optional]: A separate MCP server that gives cloud agents without local tools access to file read/write, shell commands, and local skills on macOS. Install and configure it separately in your MCP client when a cloud seat needs disk execution.
+- **Agent Desktop** [optional]: A desktop automation tool that reads the system accessibility tree, exposes structured UI elements, and drives frontend controls as a fallback when CLI or CDP routes are unavailable, while helping inspect desktop window states.
 
 ![Agent Bridge Skills Architecture](./assets/architecture.svg)
 
 ---
 
-## Flexible Controller Mechanism
+## Flexible Controller Examples
 
-The controller role is neither fixed nor exclusive. Any of the 22 branches can take the controller seat depending on the current division of labor. Dispatcher, coordinator, and verifier roles are variables assigned per workflow.
+The controller role is flexible and not bound to any single agent. Any active branch can dispatch, coordinate, or verify tasks depending on your setup. Two representative examples:
 
-Two representative controllers illustrate different strengths:
-
-- **Hermes via Feishu Terminal**: Connects across desktop and mobile devices through Feishu. Anyone with a phone and internet access can assign tasks and follow progress at low barrier to entry. Feishu cloud documents, images, and videos support online review and approval, making large media files and film reviews convenient across devices. Note on data usage: cloud hosting reduces redundant local file transfers and copying, while streaming video or viewing images on a phone still consumes mobile data when away from Wi-Fi.
-- **Muse Cloud Console**: A cloud-native controller with multi-device sync and a dedicated mobile app. Main chat, side threads, and memory stay shared across sessions, and Muse can spawn sub-agents to track multiple parallel return streams simultaneously, reducing missed updates and dropped handoffs.
+- **Hermes via Feishu**: Uses Feishu for desktop and mobile coordination with online document, image, and video review. Cloud hosting keeps large files accessible across devices, though streaming media on mobile still uses mobile data.
+- **Muse Cloud Console**: Coordinates through a cloud console and mobile app with shared session context and parallel follow-up across multiple agent threads.
 
 ---
 
 ## Five Core Functions
 
-Every branch aligns to five standard functions:
-
-1. **Create and Delete Conversations in a Target Project Space**: Open clean sessions inside the intended workspace or projectId and delete misplaced sessions cleanly, verified by readback.
-2. **Dispatch to a Specific Conversation**: Route tasks directly into an exact session ID or thread ID. Delivery is verified by reading the prompt back from the target conversation, never by exit code alone.
-3. **Read a Specific Conversation**: Inspect user prompts, assistant replies, tool activity, and live progress from local session files, APIs, or browser DOM.
-4. **Draft Without Sending**: Place prepared text into the target composer without hitting send, read it back, and clear it safely when human review is needed first.
-5. **Report to a Specified Destination**: Require the executing agent to perform two-checkpoint reporting to a chosen Feishu conversation or Muse thread. The start report confirms delivery and kickoff, and the final report delivers conclusions and artifact paths. Replying only inside the agent's own window does not count as reporting.
+1. **Create and Delete Conversations in a Target Project Space**: Create clean sessions in the intended workspace or project space; deletion is available on branches whose underlying API or store supports it.
+2. **Dispatch to a Specific Conversation**: Deliver prompts directly into a pinned session or thread ID, verified by reading the prompt back from the target conversation.
+3. **Read a Specific Conversation**: Read user messages, assistant replies, and status signals from local session logs, APIs, or browser DOM.
+4. **Draft Without Sending** [optional]: Insert text into a composer without sending when manual review is preferred before submission.
+5. **Report to a Configurable Destination**: Instruct the executing agent to send start and final reports to whichever destination you configure, such as a Feishu chat or a Muse thread.
 
 ---
 
-## Transport Priority and Technical Roadmap
+## Channel Priority and Classification
 
-Branches choose the highest reliable channel available and fall back cleanly when needed:
+Branches are grouped below by their **primary transport tier**. Hybrid branches combine more than one channel, as noted in the table.
 
-1. **Tier 1, Official CLI, Local RPC, and Gateway API**: Highest stability, scriptable, structured readback.
-2. **Tier 2, Chrome DevTools Protocol**: Isolated debug ports for desktop apps and cloud web chats, zero focus stealing, DOM readback.
-3. **Tier 3, Agent Desktop and Computer Use**: Accessibility tree inspection, screenshots, and controlled frontend input when direct channels are unavailable or a popup blocks execution.
+1. **Tier 1, Official CLI, Local RPC, and Gateway API**: Structured, scriptable, and preferred when available.
+2. **Tier 2, Chrome DevTools Protocol**: Connects to desktop apps or isolated browser profiles over configurable debug ports with DOM readback.
+3. **Tier 3, UI Fallback**: Uses accessibility tree inspection and frontend input when direct channels are unavailable or blocked by dialogs.
 
-![Technical Roadmap and Channel Priority](./assets/technical-roadmap.svg)
-
----
-
-## Branch Inventory: All 22 Branches
-
-Status notes are based on real branch documentation and local audits.
-
-### Cloud Web Isolated Chrome, 4 Branches
-
-| Branch | Channel | Status | Notes |
-|---|---|---|---|
-| `muse` | CDP 9333 with dedicated profile | Ready | Cloud controller representative with mobile app and shared memory |
-| `aws-web` | CDP 9334 with OmniBridge OAuth | Verified | Separate web account isolated from desktop `aws-quick` |
-| `gemini-web` | CDP 9335 with GemBridge MCP | Verified | Five-step verified with local tool mounting |
-| `chatgpt-web` | CDP 9336 with OmniBridge MCP | Verified | Five-step verified with native MCP connector |
-
-### Desktop App CDP, 10 Branches
-
-| Branch | Channel | Status | Notes |
-|---|---|---|---|
-| `codex` | CDP 9229 and rollout SQLite | Ready | Project-space ownership check and exact thread targeting |
-| `workbuddy` | CDP 9226 and ACP | Ready | Space-targeted dispatch with session guard |
-| `workbuddy-ai` | CDP 9227 | Ready | International desktop edition |
-| `grok-bot` | CDP 9239 and local blob read | Ready | Direct DOM injection and schema blob readback |
-| `aws-quick` | CDP and OmniBridge MCP | Ready | Desktop edition paired with standalone MCP |
-| `minimax` | CDP dynamic port | Ready | Busy/idle check and real pointer click dispatch |
-| `qoder-cn` | CDP 9225 and session logs | Usable | Available for dispatch and readback; requires debug port at launch |
-| `trae-cn` | CDP and structured event logs | Usable | Available for dispatch; local database is encrypted so delivery uses event-chain proof |
-| `doubao-work` | CDP and page state | Ready | Project-space targeting with DOM readback |
-| `zcode` | CDP renderer injection | Ready | Local symlink maintained separately from public release |
-
-### Native CLI, Local RPC, and Gateway API, 8 Branches
-
-| Branch | Channel | Status | Notes |
-|---|---|---|---|
-| `claude-code` | Official CLI and JSONL | Ready | Non-interactive resume and direct session log readback |
-| `cursor-cli` | Official `cursor-agent` | Ready | Terminal-first sessions tracked by local registry |
-| `kimi-code` | Official CLI and shared App store | Ready | Workspace-bound sessions shared with desktop app |
-| `opencode` | Backend CLI and CDP | Ready | Explicit model selection recommended for long tasks |
-| `antigravity` | Local App RPC | Verified | Dynamic port discovery, spawn, deliver, read, delete |
-| `antigravity-ide` | IDE API | Legacy | Deprecated in favor of `antigravity` desktop RPC |
-| `kiro-crew` | Gateway HTTP API 5476 | Ready | Token via env var, supports steer injection |
-| `phanthywork` | Local sidecar API and WS | Verified | Steer-first dispatch with dynamic port lookup |
-
-### QoderCN and TraeCN Availability
-
-- **QoderCN**: Usable. Start the app with CDP port `9225` enabled for atomic inject-and-send dispatch and session log readback.
-- **TraeCN**: Usable. CDP injection works directly. Because the local `database.db` store is encrypted, message verification relies on structured log events and runtime evidence rather than raw database text.
-
-Feedback is welcome. If you hit edge cases or want support for an additional AI agent branch, please open an issue or submit a pull request so we can expand the catalog together.
+![Channel Priority and Five Core Functions](./assets/technical-roadmap.svg)
 
 ---
 
-## Autonomous Workflow and Direct vs Group-Chat Mode
+## Branch Inventory: 22 Directories
 
-![Autonomous Workflow and Group-Chat Comparison](./assets/workflow.svg)
+The repository contains 22 branch directories: 21 active or general-purpose branches and 1 deprecated legacy entry kept for reference.
 
-Key workflow pillars:
+Status definitions:
+- **Verified**: End-to-end tested across the core workflow checks.
+- **Ready**: Bridge script and documentation are prepared; verify locally before production dispatch.
+- **External Setup**: Public repository excludes the standalone local implementation; supply it locally before use.
+- **Deprecated**: Retained for historical reference; use the recommended replacement instead.
 
-- **24-Hour Automated Patrol**: Lightweight background loops monitor session logs, file modification times, and desktop UI states to catch stalls, timeouts, or modal dialogs early.
-- **Automated Approval**: Routine checkpoints proceed automatically, while high-risk actions and red-line violations escalate immediately to the Owner.
-- **Automated Execution**: End-to-end task handoff from dispatch and kickoff report to local artifact verification and final report.
-- **Multi-Device Interconnection**: Coordinate from desktop, cloud console, or mobile phone with online document and media approval.
-- **On-Demand Memory Loading**: Each seat reads only the brief and memory slices needed for its current task, cutting prompt token consumption sharply.
+### Cloud Web Isolated Chrome, 4 Directories
 
-### Why Direct Bridge Mode Beats Group-Chat Mode
+| Branch | Primary Channel | Hybrid / Notes | Status |
+|---|---|---|---|
+| `muse` | CDP, dedicated profile | Cloud console representative; configurable debug port | Ready |
+| `aws-web` | CDP, dedicated profile | Optional OmniBridge OAuth integration; isolated web account | Verified |
+| `gemini-web` | CDP, dedicated profile | Optional MCP tool mounting for local commands | Verified |
+| `chatgpt-web` | CDP, dedicated profile | Optional native MCP connector support | Verified |
 
-| Dimension | Agent Bridge Direct Mode | Traditional Group-Chat Mode |
+### Desktop App CDP, 10 Directories
+
+| Branch | Primary Channel | Hybrid / Notes | Status |
+|---|---|---|---|
+| `codex` | CDP, configurable port | Hybrid with local rollout and SQLite ownership check | Ready |
+| `workbuddy` | CDP, configurable port | Hybrid with ACP and project-space targeting | Ready |
+| `workbuddy-ai` | CDP, configurable port | International desktop edition | Ready |
+| `grok-bot` | CDP, configurable port | Hybrid with local blob readback | Ready |
+| `aws-quick` | CDP, configurable port | Hybrid with optional standalone MCP | Ready |
+| `minimax` | CDP, configurable port | Dynamic port discovery and busy/idle check | Ready |
+| `qoder-cn` | CDP, configurable port | Hybrid with local session log readback | Ready |
+| `trae-cn` | CDP, configurable port | Hybrid with structured event logs; local DB is encrypted | Ready |
+| `doubao-work` | CDP, configurable port | Project-space targeting and DOM readback | Ready |
+| `zcode` | CDP renderer injection | Standalone local implementation not bundled here | External Setup |
+
+### Native CLI, Local RPC, and Gateway API, 8 Directories
+
+| Branch | Primary Channel | Hybrid / Notes | Status |
+|---|---|---|---|
+| `claude-code` | Official CLI | Hybrid with local JSONL session readback | Ready |
+| `cursor-cli` | Official `cursor-agent` | Local registry tracks terminal sessions | Ready |
+| `kimi-code` | Official CLI | Hybrid with shared desktop app session store | Ready |
+| `opencode` | Backend CLI | Hybrid with CDP; pass explicit model for long tasks | Ready |
+| `antigravity` | Local App RPC | Dynamic port discovery; supports conversation deletion | Verified |
+| `antigravity-ide` | IDE API | Legacy entry replaced by `antigravity` | Deprecated |
+| `kiro-crew` | Local HTTP API | Token injected via environment variable; supports steer | Ready |
+| `phanthywork` | Local sidecar API and WS | Dynamic port lookup; steer-first dispatch | Verified |
+
+Feedback and contributions are welcome. If you encounter compatibility issues or want support for another agent tool, please open an issue or submit a pull request.
+
+---
+
+## Example Control Workflow and Mode Comparison
+
+The diagram below illustrates an **example workflow** users can assemble on top of Agent Bridge Skills. Scheduled patrol, review gates, and mobile notifications are optional user-side orchestration patterns rather than a built-in hosted service.
+
+![Example Control Workflow and Mode Comparison](./assets/workflow.svg)
+
+Passing only the task brief and relevant context slice to a targeted conversation helps keep unrelated history separate and avoids unnecessary prompt growth.
+
+| Dimension | Direct Bridge Mode | Shared Group-Chat Mode |
 |---|---|---|
-| Routing | Targeted 1-to-1 into an exact conversation ID | Broadcasts every message to all seats |
-| Token Cost | On-demand brief and memory slices | Repeated full-history replay inflates tokens |
-| Interference | Minimal cross-talk and clear ownership | Collisions, interruptions, and out-of-turn replies |
-| Auditability | Readback proof and two-checkpoint reports | Harder to verify exact delivery and completion |
+| Message Routing | Targeted delivery to a chosen conversation ID | Broadcast visibility across the room |
+| Context Scope | Per-task brief and selected context slices | Shared thread grows with every reply |
+| Best Fit | Isolated task execution with clear ownership | Open discussion and brainstorming |
+| Verification | Target conversation readback and reporting | Room-level visibility without per-thread readback |
 
 ---
 
-## Local Source of Truth and One-Command Sync
+## Contributing and Local Sync
 
-- The local directory `~/.agents/skills/agent-bridge/` is the single source of truth for daily execution.
-- Private files including `local-config.md`, `data/`, `**/evidence/`, `conversations.json`, `omnibridge-mcp.json`, backups, bytecode caches, and local external symlinks such as `omnibridge` and `zcode` are excluded by `.gitignore`.
-- Local runtime behavior stays untouched by publishing; ports, logged-in browser profiles, Feishu chat IDs, and project spaces are supplied via `local-config.md` and environment variables.
-- View the configured remote URL with `git remote get-url origin`.
-
-### Quick Sync Commands
+Contributors maintaining a local working copy alongside a public fork can run the included sync script, which checks for accidental private identifiers before committing and pushing:
 
 ```bash
-# Daily one-command sync: privacy guard, commit, pull --rebase, push
-bash ~/.agents/skills/agent-bridge/scripts/sync-github.sh "your commit message"
-
-# Privacy preflight check only, no commit or push
-bash ~/.agents/skills/agent-bridge/scripts/sync-github.sh --check
+bash scripts/sync-github.sh "your commit message"
+bash scripts/sync-github.sh --check
 ```
 
-If `git pull --rebase` detects a conflict, the script stops immediately without force-pushing. Resolve the conflicting files manually, then run `git add <file> && git rebase --continue && git push origin main`, or abort with `git rebase --abort`.
+If `git pull --rebase` encounters conflicts, the script stops without force-pushing. Resolve conflicts, then run `git add <file> && git rebase --continue && git push origin main`, or abort with `git rebase --abort`.
 
 ---
 
-## Version and Release
+## Version and Security
 
-- Current release: **`v1.0.0`**
-- See `RELEASE-MANIFEST.md` for the exact published and excluded file inventory.
-- See `SKILL.md` and `总纲_分支职能与五步验收.md` for full operational rules and acceptance checklists.
-
-## Security Boundary
-
-- Bridge scripts execute local commands and read/write local files. Run them only on machines and agents you trust.
-- Never place API keys, tokens, cookies, or personal identifiers inside dispatch briefs or public commits.
-- Destructive actions, external sends, and paid operations require explicit Owner approval.
+- Current release: **`v1.0.1`**
+- Bridge scripts execute local commands and read or write local files. Use them only on trusted machines and agents.
+- Never commit API keys, tokens, cookies, or personal identifiers.
+- Require explicit user confirmation for destructive, external, or paid actions.
 
 ## License
 

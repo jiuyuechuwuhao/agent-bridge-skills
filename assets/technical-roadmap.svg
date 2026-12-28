@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="1120" height="520" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 500" width="1120" height="500" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
   <defs>
     <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#f8fafc"/>
@@ -12,11 +12,10 @@
     </marker>
   </defs>
 
-  <rect width="1120" height="520" rx="16" fill="url(#bg2)"/>
-  <text x="560" y="42" text-anchor="middle" font-size="23" font-weight="700" fill="#0f172a">Technical Roadmap &amp; Channel Priority</text>
-  <text x="560" y="64" text-anchor="middle" font-size="13" fill="#475569">Select the highest reliable transport tier available; never rely on exit code alone, always verify by readback</text>
+  <rect width="1120" height="500" rx="16" fill="url(#bg2)"/>
+  <text x="560" y="42" text-anchor="middle" font-size="23" font-weight="700" fill="#0f172a">Channel Priority &amp; Five Core Functions</text>
+  <text x="560" y="64" text-anchor="middle" font-size="13" fill="#475569">Classified by primary transport tier; hybrid branches combine CLI, CDP, or local store readback</text>
 
-  <!-- Left: 3-Tier Transport Priority -->
   <text x="60" y="102" font-size="14" font-weight="700" fill="#1e293b">Channel Priority Pyramid</text>
 
   <g filter="url(#sh2)">
@@ -25,7 +24,7 @@
     <text x="120" y="158" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">TIER 1</text>
     <text x="120" y="178" text-anchor="middle" font-size="11" fill="#dbeafe">PREFERRED</text>
     <text x="198" y="148" font-size="14" font-weight="700" fill="#1e3a8a">Official CLI / Local RPC / Gateway API</text>
-    <text x="198" y="170" font-size="11.5" fill="#334155">Direct structured protocol, scriptable, highest stability</text>
+    <text x="198" y="170" font-size="11.5" fill="#334155">Structured protocol, scriptable, highest stability</text>
     <text x="198" y="190" font-size="10.5" fill="#475569">claude-code · cursor-cli · kimi-code · opencode · antigravity · kiro-crew · phanthywork</text>
   </g>
 
@@ -36,8 +35,8 @@
     <rect x="60" y="230" width="120" height="90" rx="10" fill="#7c3aed"/>
     <text x="120" y="270" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">TIER 2</text>
     <text x="120" y="290" text-anchor="middle" font-size="11" fill="#ede9fe">DIRECT CDP</text>
-    <text x="198" y="260" font-size="14" font-weight="700" fill="#4c1d95">Chrome DevTools Protocol DOM Injection</text>
-    <text x="198" y="282" font-size="11.5" fill="#334155">Isolated debug ports, no focus stealing, DOM readback</text>
+    <text x="198" y="260" font-size="14" font-weight="700" fill="#4c1d95">Chrome DevTools Protocol Injection</text>
+    <text x="198" y="282" font-size="11.5" fill="#334155">Configurable debug ports, dedicated web profiles</text>
     <text x="198" y="302" font-size="10.5" fill="#475569">codex · workbuddy · grok-bot · qoder-cn · trae-cn · muse · aws-web · gemini-web · chatgpt-web</text>
   </g>
 
@@ -48,51 +47,49 @@
     <rect x="60" y="342" width="120" height="90" rx="10" fill="#d97706"/>
     <text x="120" y="382" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">TIER 3</text>
     <text x="120" y="402" text-anchor="middle" font-size="11" fill="#fef3c7">FALLBACK</text>
-    <text x="198" y="372" font-size="14" font-weight="700" fill="#78350f">Agent Desktop &amp; Computer Use UI Control</text>
-    <text x="198" y="394" font-size="11.5" fill="#334155">Accessibility snapshots, visual check, clipboard paste &amp; click</text>
-    <text x="198" y="414" font-size="10.5" fill="#475569">Popups · login prompts · frozen windows · apps without CLI or CDP port</text>
+    <text x="198" y="372" font-size="14" font-weight="700" fill="#78350f">Agent Desktop &amp; Computer Use</text>
+    <text x="198" y="394" font-size="11.5" fill="#334155">Accessibility tree, screenshots, UI actions</text>
+    <text x="198" y="414" font-size="10.5" fill="#475569">Used when CLI/CDP is unavailable or blocked by popups</text>
   </g>
 
-  <!-- Right: Five Core Functions + Release Evolution -->
   <text x="580" y="102" font-size="14" font-weight="700" fill="#1e293b">Five Core Functions</text>
   <g filter="url(#sh2)">
     <rect x="580" y="118" width="480" height="196" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
-    <text x="602" y="148" font-size="12.5" font-weight="700" fill="#0f172a">1. Create &amp; Delete Conversation in Target Project Space</text>
-    <text x="602" y="166" font-size="11" fill="#64748b">Prevent stray chats; verify workspace or projectId alignment</text>
+    <text x="602" y="148" font-size="12.5" font-weight="700" fill="#0f172a">1. Create &amp; Delete Conversation in Target Space</text>
+    <text x="602" y="166" font-size="11" fill="#64748b">Delete support varies by branch capabilities</text>
 
     <text x="602" y="196" font-size="12.5" font-weight="700" fill="#0f172a">2. Dispatch to Specific Conversation</text>
-    <text x="602" y="214" font-size="11" fill="#64748b">Pin exact session/thread ID; assert readback in target log</text>
+    <text x="602" y="214" font-size="11" fill="#64748b">Target exact session/thread ID; verify by readback</text>
 
     <text x="602" y="244" font-size="12.5" font-weight="700" fill="#0f172a">3. Read Specific Conversation</text>
-    <text x="602" y="262" font-size="11" fill="#64748b">Inspect user messages, assistant output, and live progress</text>
+    <text x="602" y="262" font-size="11" fill="#64748b">Inspect messages, logs, and live status</text>
 
-    <text x="602" y="292" font-size="12.5" font-weight="700" fill="#0f172a">4. Draft Without Sending  ·  5. Two-Checkpoint Report</text>
-    <text x="602" y="306" font-size="11" fill="#64748b">Insert draft safely; report start &amp; finish to Muse or Feishu</text>
+    <text x="602" y="292" font-size="12.5" font-weight="700" fill="#0f172a">4. Draft Only, Optional  ·  5. Configurable Report</text>
+    <text x="602" y="306" font-size="11" fill="#64748b">Example destinations: Feishu chat or Muse thread</text>
   </g>
 
-  <text x="580" y="348" font-size="14" font-weight="700" fill="#1e293b">Release Evolution Roadmap</text>
+  <text x="580" y="348" font-size="14" font-weight="700" fill="#1e293b">Release Evolution</text>
   <g filter="url(#sh2)">
     <rect x="580" y="362" width="148" height="70" rx="10" fill="#0f766e"/>
-    <text x="654" y="388" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">v1.0.0</text>
-    <text x="654" y="407" text-anchor="middle" font-size="10.5" fill="#ccfbf1">22 Branches · Public</text>
-    <text x="654" y="422" text-anchor="middle" font-size="10.5" fill="#ccfbf1">Sanitized + Sync Script</text>
+    <text x="654" y="388" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">v1.0.1</text>
+    <text x="654" y="407" text-anchor="middle" font-size="10.5" fill="#ccfbf1">Public-Ready Docs</text>
+    <text x="654" y="422" text-anchor="middle" font-size="10.5" fill="#ccfbf1">Genericized &amp; Aligned</text>
   </g>
   <line x1="728" y1="397" x2="744" y2="397" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
   <g filter="url(#sh2)">
     <rect x="746" y="362" width="148" height="70" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
     <text x="820" y="388" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">v1.1.0</text>
     <text x="820" y="407" text-anchor="middle" font-size="10.5" fill="#334155">Unified Health Probe</text>
-    <text x="820" y="422" text-anchor="middle" font-size="10.5" fill="#334155">5-Step Re-verification</text>
+    <text x="820" y="422" text-anchor="middle" font-size="10.5" fill="#334155">Branch Self-Checks</text>
   </g>
   <line x1="894" y1="397" x2="910" y2="397" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
   <g filter="url(#sh2)">
     <rect x="912" y="362" width="148" height="70" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
     <text x="986" y="388" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">v2.0.0</text>
-    <text x="986" y="407" text-anchor="middle" font-size="10.5" fill="#334155">Config-driven Registry</text>
+    <text x="986" y="407" text-anchor="middle" font-size="10.5" fill="#334155">Config Registry</text>
     <text x="986" y="422" text-anchor="middle" font-size="10.5" fill="#334155">Community Branches</text>
   </g>
 
-  <!-- Bottom note -->
-  <rect x="60" y="454" width="1000" height="44" rx="8" fill="#e2e8f0"/>
-  <text x="560" y="481" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">Key Principle: Local source of truth keeps private configs &amp; profiles; GitHub tracks sanitized skills via scripts/sync-github.sh</text>
+  <rect x="60" y="450" width="1000" height="32" rx="8" fill="#e2e8f0"/>
+  <text x="560" y="471" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e293b">Delivery rule: exit code 0 alone is not confirmation; verify target conversation readback</text>
 </svg>
