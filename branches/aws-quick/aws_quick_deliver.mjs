@@ -77,7 +77,7 @@ export async function deliverToAwsQuick(text, opts = {}) {
       if (await js(isBusyExpr)) return { ok: false, busy: true, error: 'TARGET_BUSY' };
     }
 
-    // ── 注入 + 发送 + DOM 回读 ──
+    // ── 注入 + 发送 + 清空校验 + DOM 回读 ──
     const inject = `(async () => {
       const ta = document.querySelector('textarea');
       if (!ta) return { ok: false, error: 'textarea not found' };
@@ -89,9 +89,12 @@ export async function deliverToAwsQuick(text, opts = {}) {
       if (!sendBtn) return { ok: false, error: 'send button (发送消息) not found' };
       if (sendBtn.disabled) return { ok: false, error: 'send button still disabled after injection' };
       sendBtn.click();
-      await new Promise(r => setTimeout(r, 800));
-      const probe = ${JSON.stringify(text.slice(0, 40))};
-      return { ok: true, deliveredText: ${JSON.stringify(text)}, domReadback: document.body.innerText.includes(probe) };
+      await new Promise(r => setTimeout(r, 900));
+      const leftLen = (ta.value || '').trim().length;
+      const composerDrained = leftLen <= 1;
+      const probe = ${JSON.stringify(text.trim().slice(0, 40))};
+      const domReadback = probe.length > 0 && document.body.innerText.includes(probe);
+      return { ok: true, deliveredText: ${JSON.stringify(text)}, composerLeft: leftLen, composerDrained, domReadback };
     })()`;
     const out = await js(inject);
     if (out?.ok) out.conversationId = targetId;   // 回执携带实际命中的会话 ID
@@ -101,19 +104,62 @@ export async function deliverToAwsQuick(text, opts = {}) {
   }
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const USAGE = '用法：node aws_quick_deliver.mjs "<消息正文>" [--conversation "<对话名或ID>"]';
+
+export function parseDeliverArgs(argv) {
+  let conversation = null;
+  const positional = [];
+  for (let i = 0; i < argv.length; i++) {
+    const tok = argv[i];
+    if (tok === '--conversation') {
+      const val = argv[i + 1];
+      if (!val || val.startsWith('--')) {
+        return { ok: false, error: '--conversation 缺少目标对话名或 ID 参数。' };
+      }
+      conversation = val;
+      i++;
+      continue;
+    }
+    if (tok.startsWith('--')) {
+      return { ok: false, error: `未知参数或误把参数当正文传入：${tok}` };
+    }
+    positional.push(tok);
+  }
+  if (positional.length === 0) {
+    return { ok: false, error: '缺少消息正文位置参数，已拒绝静默发送默认测试文本。' };
+  }
+  if (positional.length > 1) {
+    return { ok: false, error: `多余的位置参数：${positional.slice(1).join(' ')}` };
+  }
+  const text = positional[0].trim();
+  if (!text) {
+    return { ok: false, error: '消息正文为空，已拒绝投递。' };
+  }
+  if (UUID_RE.test(text)) {
+    return { ok: false, error: `检测到首参数是裸 UUID（${text}），疑似误把对话 ID 当正文传入，已拒绝投递。` };
+  }
+  return { ok: true, text: positional[0], conversation };
+}
+
 // CLI 直跑
 if (process.argv[1] && /aws[-_]quick[-_]deliver\.mjs$/.test(process.argv[1])) {
-  const convIdx = process.argv.indexOf('--conversation');
-  const conversation = convIdx > -1 ? process.argv[convIdx + 1] : null;
-  const text = process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2]
-    : '【自动化通道测试】这是一条由 aws_quick_deliver.mjs 直投的消息。';
+  const parsed = parseDeliverArgs(process.argv.slice(2));
+  if (!parsed.ok) {
+    console.error(`参数错误：${parsed.error}\n${USAGE}`);
+    process.exit(2);
+  }
+  const { text, conversation } = parsed;
   console.log('投递目标:', conversation || '(当前活跃对话)');
   deliverToAwsQuick(text, { conversation })
     .then(res => {
       if (res?.busy) { console.log('⚠ [BUSY] 目标生成中，未投递'); process.exit(4); }
       console.log('投递结果:', JSON.stringify(res, null, 2));
       if (!res?.ok) process.exit(2);
-      if (res.domReadback !== true) { console.log('⚠ 已点击发送但 DOM 回读未命中——需人工核验'); process.exit(3); }
+      if (res.composerDrained !== true || res.domReadback !== true) {
+        console.log('⚠ 发送未通过清空与回读双校验，不得报送达');
+        process.exit(3);
+      }
     })
     .catch(err => { console.error('投递失败:', err); process.exit(1); });
 }

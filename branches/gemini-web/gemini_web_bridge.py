@@ -18,14 +18,41 @@
 import base64
 import json
 import os
+import pathlib
+import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 CDP_PORT = int(os.environ.get('GEMINI_CDP_PORT', '9335'))
 
 APP = "Google Chrome"
+
+
+def _profile() -> str:
+    env = os.environ.get('GEMINI_PROFILE')
+    if env:
+        return os.path.expanduser(env)
+    cfg = pathlib.Path(__file__).resolve().parents[2] / 'local-config.md'
+    try:
+        m = re.search(r'GEMINI_PROFILE\s*=\s*"?([^"\n]+)', cfg.read_text(encoding='utf-8'))
+        if m:
+            return os.path.expanduser(m.group(1).strip().strip('"').replace('$HOME', '~'))
+    except OSError:
+        pass
+    legacy = os.path.expanduser('~/.hermes/cache/gemini-chrome')
+    return legacy if os.path.isdir(legacy) else os.path.expanduser('~/.cache/agent-bridge/gemini-chrome')
+
+
+PROFILE = _profile()
+
+
+def _pages():
+    with urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5) as r:
+        lst = json.load(r)
+    return [t for t in lst if t.get("type") == "page"]
 
 
 def osa(script: str, timeout=90) -> str:
@@ -36,9 +63,8 @@ def osa(script: str, timeout=90) -> str:
 
 
 def _cdp_page():
-    with urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5) as r:
-        lst = json.load(r)
-    pages = [t for t in lst if t.get("type") == "page" and "gemini.google.com" in (t.get("url") or "")]
+    lst = _pages()
+    pages = [t for t in lst if "gemini.google.com" in (t.get("url") or "")]
     if not pages:
         raise RuntimeError(f"CDP {CDP_PORT} 上没有 Gemini 页")
     return pages[0]
@@ -170,7 +196,59 @@ def main():
     if cmd == "attach":
         print(attach(sys.argv[2] if len(sys.argv) > 2 else "gemini.google.com/app/"))
         return
+    if cmd == "launch":
+        try:
+            pages = _pages()
+            print(json.dumps({"ok": True, "already_running": True, "port": CDP_PORT,
+                              "profile": PROFILE, "pages": [x.get("url") for x in pages]},
+                             ensure_ascii=False))
+            return
+        except Exception:
+            pass
+        chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+        subprocess.Popen([chrome, f"--user-data-dir={PROFILE}",
+                          f"--remote-debugging-port={CDP_PORT}",
+                          "--no-first-run", "--no-default-browser-check",
+                          "https://gemini.google.com/app"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(30):
+            time.sleep(1)
+            try:
+                pages = _pages()
+                print(json.dumps({"ok": True, "launched": True, "port": CDP_PORT,
+                                  "profile": PROFILE, "pages": [x.get("url") for x in pages]},
+                                 ensure_ascii=False))
+                return
+            except Exception:
+                continue
+        print(json.dumps({"ok": False, "launched": False, "port": CDP_PORT,
+                          "profile": PROFILE, "error": "CDP 30s 未通"}, ensure_ascii=False))
+        sys.exit(1)
     if cmd == "status":
+        try:
+            pages = _pages()
+        except (urllib.error.URLError, ConnectionRefusedError, TimeoutError, OSError) as e:
+            print(json.dumps({
+                "ok": False,
+                "port": CDP_PORT,
+                "profile": PROFILE,
+                "cdp_alive": False,
+                "error": f"CDP {CDP_PORT} 不可达：{e}",
+                "hint": "请先执行 python3 gemini_web_bridge.py launch 拉起带登录态的专用 Chrome 实例",
+            }, ensure_ascii=False))
+            sys.exit(2)
+        gemini_pages = [p.get("url") for p in pages if "gemini.google.com" in (p.get("url") or "")]
+        if not gemini_pages:
+            print(json.dumps({
+                "ok": False,
+                "port": CDP_PORT,
+                "profile": PROFILE,
+                "cdp_alive": True,
+                "pages": [p.get("url") for p in pages],
+                "error": f"CDP {CDP_PORT} 在线，但未打开 Gemini 页面",
+                "hint": "请先执行 python3 gemini_web_bridge.py open",
+            }, ensure_ascii=False))
+            sys.exit(2)
         print(js(JS_STATUS))
     elif cmd == "open":
         url = sys.argv[2] if len(sys.argv) > 2 else "https://gemini.google.com/app"

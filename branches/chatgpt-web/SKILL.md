@@ -67,7 +67,17 @@ python3 $B open                 # 新开对话（仅 用户 明确要新话题�
 
 - 选择器修正（实测）：输入 div.ProseMirror[contenteditable=true]（prompt-textarea id 不存在，脚本两者都试）；发送走 Enter 回退（editor_left=0+回读为准）；回复无 role 属性，按 ChatGPT 说标记分段。
 - 登录态存专用 profile，本地实际路径见 local-config.md，长期保持，禁止换新路径重开；Cloudflare/Turnstile 弹验证叫 用户 点，桥不碰密码验证码。
+## 免费版上下文与边界
 - 免费版上下文 27K：轻量外审/查询席，大活不派。
+
+## 连接器刷新评估与现行流程（2026-01-01）
+- 结论：暂不承诺全自动无人值守刷新 ChatGPT MCP 连接器。
+- 边界原因：ChatGPT 网页版无公开 CLI 或 REST 接口刷新已装连接器工具清单；Settings 设置弹窗属 React SPA，按钮文案与 DOM 结构易随前端改版变化，且重新刷新可能触发 OAuth 授权确认框或 Cloudflare 验证，按安全纪律不得由脚本代点绕过。
+- 现行终端加界面协同流程：
+  1. `python3 ~/.agents/skills/agent-bridge/branches/chatgpt-web/chatgpt_web_bridge.py status` 确认专用实例与登录态在线。
+  2. `python3 ~/.agents/skills/agent-bridge/branches/chatgpt-web/chatgpt_web_bridge.py attach chatgpt.com` 将专用 Chrome 切到前台。
+  3. 手动打开 Settings → Connectors → 选择目标连接器点击 Refresh；若弹出授权或验证框由使用者亲手完成。
+  4. 回到终端通过 `chatgpt_web_bridge.py send` 发送一条短自检指令，再用 `read 1` 回读确认新工具数量与调用返回一致。
 
 > 配置说明（通用版）：文中端口、profile 路径、会话 ID 均为可配置默认值，部署时按本机实际改配置；回报目的地从主 SKILL「回报目的地菜单」选定，默认中控站；二次回报两检查点必守，开始回报接手即报、结尾回报报结论与产物，每次带汇报方/汇报时间/汇报事项三件套，命令以派单原文为准，本分支回报手段个性不变。
 汇报方占位填法：【汇报方】后填你自己的席位名，如 Antigravity、AWS Quick、ChatGPT Web，哪个 Agent 回报就填哪个 Agent 的名字。禁止填 Owner，禁止照抄模板里的示例名，模板不硬编码任一席位名。
